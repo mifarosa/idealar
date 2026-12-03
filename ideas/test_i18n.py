@@ -44,6 +44,11 @@ class CatalogTests(TestCase):
 
 
 class LanguageSwitchTests(TestCase):
+    def tearDown(self):
+        # LocaleMiddleware leaves the request's language active in this thread; do not leak
+        # English into the next test.
+        translation.activate(settings.LANGUAGE_CODE)
+
     def test_turkish_is_the_default_and_the_switch_sets_english(self):
         page = self.client.get(reverse("accounts:login"))
         self.assertContains(page, "Giriş yap")

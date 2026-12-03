@@ -3,6 +3,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
 from ai.errors import AIProviderError, AllProvidersFailed
 from ai.repo_review import FeatureMatch, RepoReview, RepoReviewer
@@ -35,6 +36,10 @@ class StubReviewer(RepoReviewer):
 
 class ReviewProjectTests(TestCase):
     def setUp(self):
+        # The stored error messages are checked in Turkish. Pin the language: a request made with
+        # the English cookie in an earlier test leaves English active in this thread, which made
+        # these tests fail depending on the order (e.g. under --parallel).
+        self.enterContext(translation.override("tr"))
         self.user = make_user()
         self.project = Project.objects.create(owner=self.user, name="Habits", github_url=REPO_URL)
         idea = Idea.objects.create(owner=self.user, body="habit app")
