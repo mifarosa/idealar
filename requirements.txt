@@ -7,3 +7,5 @@ waitress>=3.0
 anthropic>=2.3
 authlib>=1.3
 requests>=2.31
+# Used by the translation catalog tests (ideas/test_i18n.py); tiny and pure Python.
+polib>=1.2
